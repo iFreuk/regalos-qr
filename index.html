@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>Identificador de Regalos QR — Navidad</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Fullscreen particle / confetti / snow canvas -->
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- ==================== VIEW 1: CREATOR MODE ==================== -->
+  <main id="creator-view" class="creator-shell hidden">
+    <header class="creator-header">
+      <div class="brand-pill">🎄 Edición Navideña · Stickers QR</div>
+      <h1>Identificador de Regalos QR</h1>
+      <p class="subtitle">
+        Crea stickers QR secretos para tus regalos. Al escanearlos, quien lo reciba tendrá que tocar un cofre mágico para descubrir si es suyo.
+      </p>
+    </header>
+
+    <div class="creator-grid">
+      <!-- Left: Form Settings -->
+      <section class="glass-card form-card" aria-label="Configuración del regalo">
+        <form id="gift-form" novalidate>
+          <div class="field">
+            <label for="recipient-name">¿Para quién es el regalo?</label>
+            <input
+              id="recipient-name"
+              type="text"
+              maxlength="60"
+              placeholder="Ej. Sofía, Mamá, Carlos..."
+              autocomplete="off"
+              required
+            />
+            <span class="field-hint">Este nombre irá encriptado en el código para no dar pistas.</span>
+          </div>
+
+          <div class="field">
+            <span class="field-label">Nivel de rareza del presente</span>
+            <div class="rarity-grid" role="radiogroup" aria-label="Nivel de rareza">
+              <button type="button" class="rarity-option selected" data-rarity="basico" role="radio" aria-checked="true">
+                <span class="rarity-icon">🎁</span>
+                <span class="rarity-meta">
+                  <strong>Básico</strong>
+                  <small>1 a 3 toques aleatorios</small>
+                </span>
+                <span class="rarity-tag tag-basico">★</span>
+              </button>
+
+              <button type="button" class="rarity-option" data-rarity="cool" role="radio" aria-checked="false">
+                <span class="rarity-icon">✨</span>
+                <span class="rarity-meta">
+                  <strong>Cool</strong>
+                  <small>3 a 5 toques aleatorios</small>
+                </span>
+                <span class="rarity-tag tag-cool">★★</span>
+              </button>
+
+              <button type="button" class="rarity-option" data-rarity="legendario" role="radio" aria-checked="false">
+                <span class="rarity-icon">🌟</span>
+                <span class="rarity-meta">
+                  <strong>Súper Legendario</strong>
+                  <small>5 a 8 toques + efecto épico</small>
+                </span>
+                <span class="rarity-tag tag-legendario">✦✦✦</span>
+              </button>
+            </div>
+          </div>
+
+          <p id="form-error" class="form-error hidden" role="alert"></p>
+
+          <button type="submit" class="btn btn-primary btn-lg">
+            <span>🎄 Generar Sticker QR</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Right: QR Sticker Preview & Download -->
+      <section class="glass-card preview-card" aria-label="Vista previa del sticker">
+        <div class="preview-header">
+          <div class="style-tabs" role="tablist" aria-label="Estilo de imagen">
+            <button type="button" class="style-tab active" data-style="sticker" role="tab" aria-selected="true">
+              Sticker Navideño
+            </button>
+            <button type="button" class="style-tab" data-style="plain" role="tab" aria-selected="false">
+              Solo QR
+            </button>
+          </div>
+          <span id="control-badge" class="control-badge hidden"></span>
+        </div>
+
+        <div id="preview-empty" class="preview-empty">
+          <div class="empty-icon">🎁</div>
+          <p>Escribe un nombre y pulsa <strong>Generar Sticker QR</strong> para crear tu etiqueta navideña.</p>
+        </div>
+
+        <div id="preview-ready" class="preview-ready hidden">
+          <div class="canvas-wrap">
+            <canvas id="sticker-canvas"></canvas>
+          </div>
+
+          <div class="summary-strip" id="summary-strip"></div>
+
+          <div class="token-box">
+            <input id="generated-url" type="text" readonly aria-label="Enlace generado" />
+            <button type="button" id="copy-url-btn" class="btn btn-secondary btn-sm">Copiar</button>
+          </div>
+
+          <div class="action-row">
+            <button type="button" id="download-btn" class="btn btn-emerald">
+              ⬇️ Descargar Imagen PNG
+            </button>
+            <button type="button" id="test-open-btn" class="btn btn-secondary">
+              ✨ Probar apertura
+            </button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Saved local history + print sheet -->
+    <section id="history-section" class="glass-card history-card hidden" aria-label="Mis stickers creados">
+      <div class="history-header">
+        <div>
+          <h2>Mis stickers creados (solo visibles en este dispositivo)</h2>
+          <p class="field-hint">Usa el código <code>#XXXX</code> de la esquina del sticker para no confundir a quién pertenece cada paquete.</p>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="print-sheet-btn" class="btn btn-secondary btn-sm">🖨️ Imprimir hoja</button>
+          <button type="button" id="clear-history-btn" class="btn btn-ghost btn-sm">Limpiar lista</button>
+        </div>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </section>
+
+    <!-- Print-only sticker sheet -->
+    <section id="print-sheet" class="print-only" aria-hidden="true"></section>
+  </main>
+
+  <!-- ==================== VIEW 2: GIFT OPENING MODE ==================== -->
+  <main id="opener-view" class="opener-shell hidden">
+    <header class="opener-topbar">
+      <a href="./" id="back-creator-link" class="top-pill top-link hidden">
+        <span>+ Crear regalo</span>
+      </a>
+      <span class="top-pill status-badge" id="opener-badge">🎁 Regalo Misterioso</span>
+      <button type="button" id="mute-btn" class="top-pill sound-btn" aria-label="Silenciar o activar sonido">
+        🔊
+      </button>
+    </header>
+
+    <!-- Invalid Token State -->
+    <section id="invalid-token-card" class="glass-card invalid-card hidden">
+      <div class="empty-icon">❄️</div>
+      <h2>Código de regalo inválido</h2>
+      <p>Este enlace no corresponde a ningún regalo válido o está incompleto.</p>
+      <a href="./" class="btn btn-primary">Crear un nuevo regalo QR</a>
+    </section>
+
+    <!-- Stage 1: Interactive Gift Chest -->
+    <section id="chest-stage" class="chest-stage hidden">
+      <div class="stage-prompt" id="stage-prompt">
+        <h1>¡Tienes un regalo!</h1>
+        <p id="tap-instruction">Toca el cofre varias veces para descubrir para quién es</p>
+      </div>
+
+      <button
+        type="button"
+        id="gift-chest-btn"
+        class="gift-chest-btn"
+        aria-label="Tocar el regalo para abrirlo"
+      >
+        <div class="chest-aura" id="chest-aura"></div>
+        <div class="chest-rays" id="chest-rays"></div>
+        <div class="chest-shadow"></div>
+
+        <svg class="chest-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="boxFrontGrad" x1="40" y1="115" x2="220" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#e11d48" />
+              <stop offset="55%" stop-color="#be123c" />
+              <stop offset="100%" stop-color="#881337" />
+            </linearGradient>
+            <linearGradient id="lidGrad" x1="30" y1="68" x2="230" y2="122" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="100%" stop-color="#be123c" />
+            </linearGradient>
+            <linearGradient id="goldRibbon" x1="110" y1="60" x2="150" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde68a" />
+              <stop offset="45%" stop-color="#f59e0b" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <radialGradient id="innerSeamGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="55%" stop-color="#fde047" stop-opacity="0.85" />
+              <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <!-- Inner light beam peeking out as chest cracks -->
+          <ellipse id="seam-glow" cx="130" cy="116" rx="92" ry="18" fill="url(#innerSeamGlow)" opacity="0" />
+
+          <!-- Chest Base Body -->
+          <g class="chest-body">
+            <rect x="44" y="114" width="172" height="110" rx="18" fill="url(#boxFrontGrad)" stroke="#fda4af" stroke-opacity="0.28" stroke-width="2" />
+            <!-- Subtle vertical highlights -->
+            <rect x="52" y="120" width="16" height="96" rx="8" fill="#ffffff" fill-opacity="0.08" />
+            <!-- Vertical gold ribbon -->
+            <rect x="114" y="114" width="32" height="110" fill="url(#goldRibbon)" />
+            <!-- Horizontal gold trim -->
+            <rect x="44" y="160" width="172" height="16" fill="url(#goldRibbon)" fill-opacity="0.92" />
+            <!-- Emblem / lock -->
+            <circle cx="130" cy="168" r="15" fill="#78350f" stroke="#fde68a" stroke-width="3" />
+            <path d="M130 160 L133 166 L139 167 L134.5 171 L135.5 177 L130 174 L124.5 177 L125.5 171 L121 167 L127 166 Z" fill="#fef08a" />
+
+            <!-- Progressive magic cracks (hidden initially, reveal via JS) -->
+            <g id="chest-cracks" opacity="0" stroke="#fef9c3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M74 130 L88 148 L79 164" />
+              <path d="M188 134 L173 152 L182 174 L169 192" />
+              <path d="M96 196 L109 182 L102 210" />
+            </g>
+          </g>
+
+          <!-- Chest Lid & Bow -->
+          <g class="chest-lid" id="chest-lid">
+            <rect x="34" y="78" width="192" height="42" rx="14" fill="url(#lidGrad)" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="2" />
+            <rect x="44" y="83" width="172" height="10" rx="5" fill="#ffffff" fill-opacity="0.14" />
+            <!-- Lid gold ribbon -->
+            <rect x="112" y="78" width="36" height="42" fill="url(#goldRibbon)" />
+            <!-- Bow loops -->
+            <path d="M130 78 C98 42, 62 56, 86 78 Z" fill="url(#goldRibbon)" stroke="#fef3c7" stroke-width="2" />
+            <path d="M130 78 C162 42, 198 56, 174 78 Z" fill="url(#goldRibbon)" stroke="#fef3c7" stroke-width="2" />
+            <!-- Bow center knot -->
+            <circle cx="130" cy="76" r="11" fill="#fef08a" stroke="#d97706" stroke-width="2.5" />
+          </g>
+        </svg>
+
+        <div class="tap-hint-ring" id="tap-hint-ring" aria-hidden="true"></div>
+      </button>
+
+      <div class="tap-feedback-bar">
+        <div class="tap-dots" id="tap-dots" aria-hidden="true"></div>
+        <p class="tap-status" id="tap-status">Toca para empezar</p>
+      </div>
+    </section>
+
+    <!-- Stage 2: Pokemon-TCG-Inspired Collectible Reveal Card -->
+    <section id="reveal-stage" class="reveal-stage hidden" aria-live="polite">
+      <div class="card-perspective" id="card-perspective">
+        <article class="tcg-card" id="tcg-card">
+          <div class="tcg-holo-layer" aria-hidden="true"></div>
+          <div class="tcg-sparkle-layer" aria-hidden="true"></div>
+
+          <div class="tcg-card-inner">
+            <div class="tcg-header">
+              <span class="tcg-rarity-pill" id="card-rarity-pill">★ BÁSICO</span>
+              <span class="tcg-season">NAVIDAD 2026</span>
+            </div>
+
+            <div class="tcg-artwork">
+              <div class="artwork-glow"></div>
+              <div class="artwork-icon" id="card-artwork-icon">🎁</div>
+            </div>
+
+            <div class="tcg-recipient-block">
+              <span class="recipient-eyebrow">ESTE REGALO PERTENECE A</span>
+              <h2 class="recipient-name" id="card-recipient-name">Sofía</h2>
+            </div>
+
+            <div class="tcg-footer">
+              <span>🎄 ¡Feliz Navidad!</span>
+              <span id="card-tap-summary">Abierto en 3 toques</span>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <div class="reveal-actions hidden" id="reveal-actions">
+        <button type="button" id="replay-btn" class="btn btn-primary">
+          🔄 Volver a abrir
+        </button>
+        <a href="./" class="btn btn-secondary">
+          🎄 Crear mi regalo QR
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Flash overlay for dramatic chest opening -->
+  <div id="flash-overlay" class="flash-overlay" aria-hidden="true"></div>
+
+  <script src="js/crypto-token.js"></script>
+  <script src="js/qrcode.js"></script>
+  <script src="js/sound.js"></script>
+  <script src="js/sticker.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

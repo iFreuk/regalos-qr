@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Abriendo regalo...</title>
+  <style>
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0b1020;
+      color: #f8fafc;
+      text-align: center;
+      padding: 24px;
+    }
+    a { color: #38bdf8; }
+  </style>
+  <script>
+    (function () {
+      var cleanPath = window.location.pathname.replace(/\/+$/, '');
+      var lastSlash = cleanPath.lastIndexOf('/');
+      var token = lastSlash >= 0 ? cleanPath.slice(lastSlash + 1) : cleanPath;
+      var base = lastSlash >= 0 ? cleanPath.slice(0, lastSlash + 1) : '/';
+
+      if (token && token !== 'index.html' && token !== '404.html' && !token.includes('.')) {
+        var target = base + '?g=' + encodeURIComponent(token) + (window.location.hash || '');
+        window.location.replace(target);
+      }
+    })();
+  </script>
+</head>
+<body>
+  <div>
+    <h1>🎁 Buscando tu regalo...</h1>
+    <p>Si no se abre automáticamente, <a href="./">haz clic aquí</a>.</p>
+  </div>
+</body>
+</html>
