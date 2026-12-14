@@ -8,6 +8,7 @@
       label: 'Básico',
       badge: '★ BÁSICO',
       icon: '🎁',
+      cardIcon: '🎁',
       minTaps: 1,
       maxTaps: 3,
       colors: ['#f43f5e', '#10b981', '#fde047', '#ffffff'],
@@ -16,6 +17,7 @@
       label: 'Cool',
       badge: '★★ COOL',
       icon: '✨',
+      cardIcon: '💎',
       minTaps: 3,
       maxTaps: 5,
       colors: ['#22d3ee', '#3b82f6', '#a855f7', '#e0f2fe'],
@@ -24,6 +26,7 @@
       label: 'Súper Legendario',
       badge: '✦ SÚPER LEGENDARIO ✦',
       icon: '🌟',
+      cardIcon: '👑',
       minTaps: 5,
       maxTaps: 8,
       colors: ['#fde047', '#f472b6', '#38bdf8', '#34d399', '#ffffff'],
@@ -561,13 +564,10 @@
 
     const muteBtn = document.getElementById('mute-btn');
     const openerBadge = document.getElementById('opener-badge');
-    const backCreatorLink = document.getElementById('back-creator-link');
     const invalidCard = document.getElementById('invalid-token-card');
     const chestStage = document.getElementById('chest-stage');
     const chestBtn = document.getElementById('gift-chest-btn');
-    const chestLid = document.getElementById('chest-lid');
-    const seamGlow = document.getElementById('seam-glow');
-    const chestCracks = document.getElementById('chest-cracks');
+    const chestVariants = Array.from(chestBtn.querySelectorAll('.chest-variant'));
     const chestAura = document.getElementById('chest-aura');
     const chestRays = document.getElementById('chest-rays');
     const tapHintRing = document.getElementById('tap-hint-ring');
@@ -602,6 +602,14 @@
     }
 
     const cfg = RARITY_CONFIG[gift.rarity] || RARITY_CONFIG.basico;
+    const activeSvg =
+      chestVariants.find((el) => el.dataset.variant === gift.rarity) || chestVariants[0];
+    chestVariants.forEach((el) => el.classList.toggle('hidden', el !== activeSvg));
+
+    const chestLid = activeSvg.querySelector('[data-lid]');
+    const seamGlow = activeSvg.querySelector('[data-seam]');
+    const chestCracks = activeSvg.querySelector('[data-cracks]');
+
     let requiredTaps = 1;
     let currentTaps = 0;
     let isOpening = false;
@@ -611,7 +619,15 @@
       currentTaps = 0;
       isOpening = false;
 
-      chestStage.classList.remove('hidden', 'tease-cool', 'tease-legendario');
+      chestStage.classList.remove(
+        'hidden',
+        'chest-basico',
+        'chest-cool',
+        'chest-legendario',
+        'tease-cool',
+        'tease-legendario'
+      );
+      chestStage.classList.add('chest-' + gift.rarity);
       revealStage.classList.add('hidden');
       revealActions.classList.add('hidden');
       chestBtn.classList.remove('is-hit', 'is-bursting');
@@ -724,7 +740,7 @@
         // Populate Pokemon-TCG-style reveal card
         tcgCard.className = 'tcg-card rarity-' + gift.rarity;
         cardRarityPill.textContent = cfg.badge;
-        cardArtworkIcon.textContent = cfg.icon;
+        cardArtworkIcon.textContent = cfg.cardIcon || cfg.icon;
         cardRecipientName.textContent = gift.name;
 
         // Scale down font gracefully for very long names
@@ -742,7 +758,6 @@
         openerBadge.textContent = cfg.badge;
         chestStage.classList.add('hidden');
         revealStage.classList.remove('hidden');
-        backCreatorLink.classList.remove('hidden');
 
         // Delay enabling post-reveal buttons so rapid tapping doesn't mis-click
         setTimeout(() => {

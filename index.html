@@ -146,9 +146,6 @@
   <!-- ==================== VIEW 2: GIFT OPENING MODE ==================== -->
   <main id="opener-view" class="opener-shell hidden">
     <header class="opener-topbar">
-      <a href="./" id="back-creator-link" class="top-pill top-link hidden">
-        <span>+ Crear regalo</span>
-      </a>
       <span class="top-pill status-badge" id="opener-badge">🎁 Regalo Misterioso</span>
       <button type="button" id="mute-btn" class="top-pill sound-btn" aria-label="Silenciar o activar sonido">
         🔊
@@ -180,64 +177,203 @@
         <div class="chest-rays" id="chest-rays"></div>
         <div class="chest-shadow"></div>
 
-        <svg class="chest-svg" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <!-- VARIANT 1: BÁSICO (Clásico regalo navideño rojo, pino y lazo dorado) -->
+        <svg class="chest-svg chest-variant hidden" data-variant="basico" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
           <defs>
-            <linearGradient id="boxFrontGrad" x1="40" y1="115" x2="220" y2="230" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#e11d48" />
-              <stop offset="55%" stop-color="#be123c" />
-              <stop offset="100%" stop-color="#881337" />
-            </linearGradient>
-            <linearGradient id="lidGrad" x1="30" y1="68" x2="230" y2="122" gradientUnits="userSpaceOnUse">
+            <linearGradient id="b_boxGrad" x1="40" y1="115" x2="220" y2="230" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#f43f5e" />
+              <stop offset="55%" stop-color="#e11d48" />
+              <stop offset="100%" stop-color="#9f1239" />
+            </linearGradient>
+            <linearGradient id="b_lidGrad" x1="30" y1="68" x2="230" y2="122" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fb7185" />
               <stop offset="100%" stop-color="#be123c" />
             </linearGradient>
-            <linearGradient id="goldRibbon" x1="110" y1="60" x2="150" y2="230" gradientUnits="userSpaceOnUse">
-              <stop offset="0%" stop-color="#fde68a" />
-              <stop offset="45%" stop-color="#f59e0b" />
-              <stop offset="100%" stop-color="#b45309" />
+            <linearGradient id="b_emeraldRibbon" x1="110" y1="60" x2="150" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#34d399" />
+              <stop offset="55%" stop-color="#10b981" />
+              <stop offset="100%" stop-color="#047857" />
             </linearGradient>
-            <radialGradient id="innerSeamGlow" cx="50%" cy="50%" r="50%">
+            <linearGradient id="b_goldTrim" x1="90" y1="50" x2="170" y2="220" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="100%" stop-color="#d97706" />
+            </linearGradient>
+            <radialGradient id="b_seamGlow" cx="50%" cy="50%" r="50%">
               <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
               <stop offset="55%" stop-color="#fde047" stop-opacity="0.85" />
               <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
             </radialGradient>
           </defs>
 
-          <!-- Inner light beam peeking out as chest cracks -->
-          <ellipse id="seam-glow" cx="130" cy="116" rx="92" ry="18" fill="url(#innerSeamGlow)" opacity="0" />
+          <ellipse data-seam cx="130" cy="116" rx="92" ry="18" fill="url(#b_seamGlow)" opacity="0" />
 
-          <!-- Chest Base Body -->
           <g class="chest-body">
-            <rect x="44" y="114" width="172" height="110" rx="18" fill="url(#boxFrontGrad)" stroke="#fda4af" stroke-opacity="0.28" stroke-width="2" />
-            <!-- Subtle vertical highlights -->
-            <rect x="52" y="120" width="16" height="96" rx="8" fill="#ffffff" fill-opacity="0.08" />
-            <!-- Vertical gold ribbon -->
-            <rect x="114" y="114" width="32" height="110" fill="url(#goldRibbon)" />
-            <!-- Horizontal gold trim -->
-            <rect x="44" y="160" width="172" height="16" fill="url(#goldRibbon)" fill-opacity="0.92" />
-            <!-- Emblem / lock -->
-            <circle cx="130" cy="168" r="15" fill="#78350f" stroke="#fde68a" stroke-width="3" />
+            <rect x="44" y="114" width="172" height="110" rx="18" fill="url(#b_boxGrad)" stroke="#fda4af" stroke-opacity="0.32" stroke-width="2" />
+            <rect x="54" y="122" width="14" height="94" rx="7" fill="#ffffff" fill-opacity="0.1" />
+            <!-- Pine emerald ribbon with gold edges -->
+            <rect x="114" y="114" width="32" height="110" fill="url(#b_emeraldRibbon)" />
+            <rect x="112" y="114" width="3" height="110" fill="url(#b_goldTrim)" />
+            <rect x="145" y="114" width="3" height="110" fill="url(#b_goldTrim)" />
+            <rect x="44" y="161" width="172" height="14" fill="url(#b_emeraldRibbon)" fill-opacity="0.94" />
+            <!-- Star seal -->
+            <circle cx="130" cy="168" r="14" fill="#065f46" stroke="#fde68a" stroke-width="2.5" />
             <path d="M130 160 L133 166 L139 167 L134.5 171 L135.5 177 L130 174 L124.5 177 L125.5 171 L121 167 L127 166 Z" fill="#fef08a" />
 
-            <!-- Progressive magic cracks (hidden initially, reveal via JS) -->
-            <g id="chest-cracks" opacity="0" stroke="#fef9c3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M74 130 L88 148 L79 164" />
+            <g data-cracks opacity="0" stroke="#fef9c3" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M74 132 L88 148 L79 164" />
               <path d="M188 134 L173 152 L182 174 L169 192" />
               <path d="M96 196 L109 182 L102 210" />
             </g>
           </g>
 
-          <!-- Chest Lid & Bow -->
-          <g class="chest-lid" id="chest-lid">
-            <rect x="34" y="78" width="192" height="42" rx="14" fill="url(#lidGrad)" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="2" />
+          <g class="chest-lid" data-lid>
+            <rect x="34" y="78" width="192" height="42" rx="14" fill="url(#b_lidGrad)" stroke="#fecdd3" stroke-opacity="0.35" stroke-width="2" />
             <rect x="44" y="83" width="172" height="10" rx="5" fill="#ffffff" fill-opacity="0.14" />
-            <!-- Lid gold ribbon -->
-            <rect x="112" y="78" width="36" height="42" fill="url(#goldRibbon)" />
-            <!-- Bow loops -->
-            <path d="M130 78 C98 42, 62 56, 86 78 Z" fill="url(#goldRibbon)" stroke="#fef3c7" stroke-width="2" />
-            <path d="M130 78 C162 42, 198 56, 174 78 Z" fill="url(#goldRibbon)" stroke="#fef3c7" stroke-width="2" />
-            <!-- Bow center knot -->
+            <rect x="112" y="78" width="36" height="42" fill="url(#b_emeraldRibbon)" />
+            <path d="M130 78 C98 42, 62 56, 86 78 Z" fill="url(#b_emeraldRibbon)" stroke="#fde68a" stroke-width="2" />
+            <path d="M130 78 C162 42, 198 56, 174 78 Z" fill="url(#b_emeraldRibbon)" stroke="#fde68a" stroke-width="2" />
             <circle cx="130" cy="76" r="11" fill="#fef08a" stroke="#d97706" stroke-width="2.5" />
+          </g>
+        </svg>
+
+        <!-- VARIANT 2: COOL (Cofre cristalino zafiro/cian con sello de diamante) -->
+        <svg class="chest-svg chest-variant hidden" data-variant="cool" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="c_boxGrad" x1="40" y1="110" x2="220" y2="232" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0284c7" />
+              <stop offset="50%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#312e81" />
+            </linearGradient>
+            <linearGradient id="c_lidGrad" x1="30" y1="70" x2="230" y2="122" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#38bdf8" />
+              <stop offset="100%" stop-color="#1e40af" />
+            </linearGradient>
+            <linearGradient id="c_cyanNeon" x1="80" y1="50" x2="180" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#a5f3fc" />
+              <stop offset="50%" stop-color="#22d3ee" />
+              <stop offset="100%" stop-color="#818cf8" />
+            </linearGradient>
+            <radialGradient id="c_seamGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="55%" stop-color="#67e8f9" stop-opacity="0.9" />
+              <stop offset="100%" stop-color="#a855f7" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <ellipse data-seam cx="130" cy="116" rx="96" ry="20" fill="url(#c_seamGlow)" opacity="0" />
+
+          <g class="chest-body">
+            <!-- Beveled cyber-frost chest -->
+            <path d="M54 114 H206 L218 128 V210 L204 224 H56 L42 210 V128 Z" fill="url(#c_boxGrad)" stroke="#67e8f9" stroke-opacity="0.55" stroke-width="2.5" />
+            <!-- Faceted diagonal gloss -->
+            <polygon points="56,120 96,120 72,218 48,208" fill="#ffffff" fill-opacity="0.08" />
+            <!-- Neon cyan & violet vertical bands -->
+            <rect x="115" y="114" width="30" height="110" fill="url(#c_cyanNeon)" fill-opacity="0.88" />
+            <!-- Horizontal tech trim -->
+            <path d="M42 158 H218 V174 H42 Z" fill="url(#c_cyanNeon)" fill-opacity="0.9" />
+            <!-- Corner crystal bolts -->
+            <polygon points="58,132 64,138 58,144 52,138" fill="#a5f3fc" />
+            <polygon points="202,132 208,138 202,144 196,138" fill="#a5f3fc" />
+            <!-- Diamond crystal lock -->
+            <polygon points="130,147 148,166 130,185 112,166" fill="#0f172a" stroke="#a5f3fc" stroke-width="3" />
+            <polygon points="130,154 140,166 130,178 120,166" fill="#22d3ee" />
+            <polygon points="130,154 135,166 130,178 125,166" fill="#e0f2fe" fill-opacity="0.7" />
+
+            <g data-cracks opacity="0" stroke="#a5f3fc" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M68 134 L86 150 L74 176 L92 198" />
+              <path d="M192 132 L174 152 L185 178 L168 204" />
+              <path d="M104 202 L114 188 L108 214" />
+            </g>
+          </g>
+
+          <g class="chest-lid" data-lid>
+            <path d="M40 82 L54 74 H206 L220 82 V116 L208 122 H52 L40 116 Z" fill="url(#c_lidGrad)" stroke="#a5f3fc" stroke-opacity="0.6" stroke-width="2.5" />
+            <rect x="52" y="80" width="156" height="8" rx="4" fill="#ffffff" fill-opacity="0.22" />
+            <rect x="113" y="74" width="34" height="48" fill="url(#c_cyanNeon)" />
+            <!-- Sharp crystal bow wings -->
+            <polygon points="130,74 74,48 64,68 102,78" fill="url(#c_cyanNeon)" stroke="#e0f2fe" stroke-width="2" />
+            <polygon points="130,74 186,48 196,68 158,78" fill="url(#c_cyanNeon)" stroke="#e0f2fe" stroke-width="2" />
+            <!-- Center crystal shard -->
+            <polygon points="130,54 143,72 130,86 117,72" fill="#e0f2fe" stroke="#22d3ee" stroke-width="2.5" />
+          </g>
+        </svg>
+
+        <!-- VARIANT 3: SÚPER LEGENDARIO (Cofre real dorado con corona y gema prismática) -->
+        <svg class="chest-svg chest-variant hidden" data-variant="legendario" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="l_bodyGrad" x1="40" y1="114" x2="220" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#581c87" />
+              <stop offset="55%" stop-color="#3b0764" />
+              <stop offset="100%" stop-color="#1e1b4b" />
+            </linearGradient>
+            <linearGradient id="l_lidGrad" x1="35" y1="62" x2="225" y2="122" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#7e22ce" />
+              <stop offset="55%" stop-color="#4c1d95" />
+              <stop offset="100%" stop-color="#2e1065" />
+            </linearGradient>
+            <linearGradient id="l_goldFrame" x1="30" y1="50" x2="230" y2="230" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fef08a" />
+              <stop offset="35%" stop-color="#f59e0b" />
+              <stop offset="70%" stop-color="#fde047" />
+              <stop offset="100%" stop-color="#b45309" />
+            </linearGradient>
+            <linearGradient id="l_prismGem" x1="110" y1="145" x2="150" y2="190" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#fde047" />
+              <stop offset="45%" stop-color="#f472b6" />
+              <stop offset="100%" stop-color="#38bdf8" />
+            </linearGradient>
+            <radialGradient id="l_seamGlow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="1" />
+              <stop offset="45%" stop-color="#fde047" stop-opacity="0.95" />
+              <stop offset="80%" stop-color="#f472b6" stop-opacity="0.55" />
+              <stop offset="100%" stop-color="#38bdf8" stop-opacity="0" />
+            </radialGradient>
+          </defs>
+
+          <ellipse data-seam cx="130" cy="116" rx="102" ry="22" fill="url(#l_seamGlow)" opacity="0" />
+
+          <g class="chest-body">
+            <!-- Royal chest base with heavy 24K gold armor trim -->
+            <rect x="42" y="114" width="176" height="112" rx="20" fill="url(#l_bodyGrad)" stroke="url(#l_goldFrame)" stroke-width="5" />
+            <!-- Gold vertical side & center straps -->
+            <rect x="54" y="116" width="14" height="108" fill="url(#l_goldFrame)" fill-opacity="0.85" />
+            <rect x="192" y="116" width="14" height="108" fill="url(#l_goldFrame)" fill-opacity="0.85" />
+            <rect x="114" y="116" width="32" height="108" fill="url(#l_goldFrame)" />
+            <!-- Gold horizontal belt -->
+            <rect x="42" y="158" width="176" height="18" fill="url(#l_goldFrame)" />
+            <!-- Gold studs -->
+            <circle cx="61" cy="134" r="3.5" fill="#fef9c3" />
+            <circle cx="199" cy="134" r="3.5" fill="#fef9c3" />
+            <circle cx="61" cy="204" r="3.5" fill="#fef9c3" />
+            <circle cx="199" cy="204" r="3.5" fill="#fef9c3" />
+            <!-- Prismatic winged emblem lock -->
+            <path d="M98 167 L114 157 L114 177 Z" fill="#fef08a" />
+            <path d="M162 167 L146 157 L146 177 Z" fill="#fef08a" />
+            <circle cx="130" cy="167" r="18" fill="#1e1b4b" stroke="#fef08a" stroke-width="3.5" />
+            <polygon points="130,152 142,167 130,182 118,167" fill="url(#l_prismGem)" />
+            <circle cx="130" cy="167" r="4" fill="#ffffff" fill-opacity="0.85" />
+
+            <g data-cracks opacity="0" stroke="#fef08a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M74 128 L92 146 L82 168 L98 192" />
+              <path d="M186 128 L168 148 L178 172 L162 198" />
+              <path d="M102 204 L112 186 L104 216" />
+              <path d="M158 204 L148 186 L156 216" />
+            </g>
+          </g>
+
+          <g class="chest-lid" data-lid>
+            <!-- Domed treasure chest lid -->
+            <path d="M32 118 V96 C32 70, 62 62, 130 62 C198 62, 228 70, 228 96 V118 Z" fill="url(#l_lidGrad)" stroke="url(#l_goldFrame)" stroke-width="5" />
+            <path d="M54 74 C80 68, 180 68, 206 74" stroke="#ffffff" stroke-opacity="0.24" stroke-width="5" stroke-linecap="round" />
+            <!-- Gold straps over dome -->
+            <rect x="54" y="68" width="14" height="48" fill="url(#l_goldFrame)" fill-opacity="0.85" />
+            <rect x="192" y="68" width="14" height="48" fill="url(#l_goldFrame)" fill-opacity="0.85" />
+            <rect x="112" y="62" width="36" height="56" fill="url(#l_goldFrame)" />
+            <!-- Royal crown crest on top -->
+            <path d="M98 64 L106 38 L120 52 L130 30 L140 52 L154 38 L162 64 Z" fill="url(#l_goldFrame)" stroke="#fef9c3" stroke-width="2.2" stroke-linejoin="round" />
+            <circle cx="130" cy="51" r="5" fill="url(#l_prismGem)" />
+            <circle cx="107" cy="54" r="3" fill="#f472b6" />
+            <circle cx="153" cy="54" r="3" fill="#38bdf8" />
           </g>
         </svg>
 
@@ -285,9 +421,6 @@
         <button type="button" id="replay-btn" class="btn btn-primary">
           🔄 Volver a abrir
         </button>
-        <a href="./" class="btn btn-secondary">
-          🎄 Crear mi regalo QR
-        </a>
       </div>
     </section>
   </main>

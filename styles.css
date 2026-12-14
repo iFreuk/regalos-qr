@@ -671,11 +671,17 @@ body {
   display: none;
 }
 
-/* Rarity dynamic aura states while tapping */
+/* Rarity-themed chest visuals */
+.chest-stage.chest-cool .chest-aura,
 .chest-stage.tease-cool .chest-aura {
-  background: radial-gradient(circle, rgba(34, 211, 238, 0.65) 0%, rgba(168, 85, 247, 0.28) 50%, transparent 74%);
+  background: radial-gradient(circle, rgba(34, 211, 238, 0.6) 0%, rgba(129, 140, 248, 0.25) 50%, transparent 74%);
 }
 
+.chest-stage.chest-cool .tap-hint-ring {
+  border-color: rgba(103, 232, 249, 0.55);
+}
+
+.chest-stage.chest-cool .chest-rays,
 .chest-stage.tease-cool .chest-rays {
   background: repeating-conic-gradient(
     from 0deg,
@@ -684,10 +690,16 @@ body {
   );
 }
 
+.chest-stage.chest-legendario .chest-aura,
 .chest-stage.tease-legendario .chest-aura {
-  background: radial-gradient(circle, rgba(251, 191, 36, 0.85) 0%, rgba(244, 114, 182, 0.38) 45%, rgba(56, 189, 248, 0.2) 65%, transparent 78%);
+  background: radial-gradient(circle, rgba(251, 191, 36, 0.82) 0%, rgba(244, 114, 182, 0.35) 45%, rgba(56, 189, 248, 0.2) 65%, transparent 78%);
 }
 
+.chest-stage.chest-legendario .tap-hint-ring {
+  border-color: rgba(253, 224, 71, 0.65);
+}
+
+.chest-stage.chest-legendario .chest-rays,
 .chest-stage.tease-legendario .chest-rays {
   background: repeating-conic-gradient(
     from 0deg,
